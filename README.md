@@ -1,2 +1,7 @@
 # Robotic-Systems-Dynamics
-Dynamic modeling of aerial/mechanical systems (UAVs, Pendulums) and implementation of Computed Torque Control using MATLAB/Simulink.
+<div align="center">
+  <a href="README.md">🇺🇸 English</a> | 
+  <a href="README.fr.md">🇫🇷 Français</a> | 
+  <a href="README.es.md">🇪🇸 Español</a>
+</div>
+<hr>
