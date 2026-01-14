@@ -1,0 +1,526 @@
+Pendule Simple
+function dydt=penduleSimple(Intheta,Inthetapoint,l,gr)
+    dydt = zeros(2, 1);
+    g=gr;
+    dydt(1) = Inthetapoint; 
+    dydt(2) = -(g/l) * sin(Intheta); 
+end 
+
+g=9.81;
+l = 1;    %m
+m = 1; %kg
+theta_initial_deg = deg2rad(45);
+theta_point_initial_deg = deg2rad(0);
+
+
+y0=[theta_initial_deg;theta_point_initial_deg];
+
+tspan = linspace(0,10,200);
+
+[t, y] = ode45(@(t, y)penduleSimple(y(1),y(2),1,g),tspan, y0);
+
+sx = l * sin(y(:, 1));
+sy = -l * cos(y(:, 1));
+
+figure ('Color','white')
+
+subplot (3,2,1);
+plot(t,rad2deg(y(:,1)));
+hold on;
+hh1= plot(t(1), rad2deg(y(1, 1)));
+xlabel('$T\;({\rm s})$','Interpreter','latex');
+ylabel('$\theta\;(^\circ)$','Interpreter','latex');
+title('Position Angulaire du Pendule');
+subplot(3,2,3);
+plot(t, y(:,2));
+hold on;
+hh2 = plot(t(1), y(1, 2));
+xlabel('$T\;({\rm s})$','Interpreter','latex');
+ylabel('$\dot{\theta}$ (rad/s)','Interpreter','latex');
+title('Vitesse Angulaire du Pendule');
+grid on;
+
+subplot(3,2,[2 4 6]);
+hh3 = plot([0, sx(1)], [0, sy(1)], '.-', 'MarkerSize', 20, 'LineWidth', 2);
+hold on;
+axis equal
+axis([-2*l 2*l -2*l 2*l])
+ht=title(sprintf('Time: %0.2f sec', t(1)));
+hold off;
+
+
+T = 0.5*m*(l^2).*(y(:,2).^2);
+V = m*g*sy;
+E = T + V;
+
+subplot(3,2,5)
+plot(t, T,'b')
+hold on
+plot(t, V,'r')
+plot(t, E,'k','LineWidth',1.5)
+hh4 = plot(t(1), T(1),'bo');
+hh5 = plot(t(1), V(1),'ro');
+hh6 = plot(t(1), E(1),'ko');
+xlabel('$T\;({\rm s})$','Interpreter','latex');
+ylabel('$E\;({\rm J})$','Interpreter','latex');
+legend('T','V','E_{total}')
+title('Énergie')
+
+
+deg1 = rad2deg(theta_initial_deg);
+
+  annotation('textbox',[0.62 0.90 0.2 0.08], ...
+           'String', sprintf('$\\theta(0)=%.1f^{\\circ}$', deg1), ...
+           'Interpreter','latex', ...
+           'FontSize',14, ...
+           'LineStyle','none');
+
+pos = get(gcf, 'Position');
+
+frame = getframe(gcf);
+[height, width, ~] = size(frame.cdata);
+mov = zeros(height, width, 1, length(t), 'uint8');
+
+for id = 1:length(t)
+    set (hh1, 'XData', t(id), 'YData', rad2deg(y(id, 1)));
+    set (hh2, 'XData', t(id), 'YData', y(id, 2));
+    set (hh3, 'XData', [0,sx(id)], 'YData', [0,sy(id)]);
+    set (hh4,'XData',t(id),'YData',T(id));
+    set (hh5,'XData',t(id),'YData',V(id));
+    set (hh6,'XData',t(id),'YData',E(id));
+    set (ht, 'String', sprintf('Time: %0.2f sec', t(id)));
+
+    frame = getframe(gcf);
+    cdata = imresize(frame.cdata, [height, width]); 
+
+    if id == 1
+        [mov(:,:,1,id), map] = rgb2ind(cdata, 256, 'nodither');
+    else
+        mov(:,:,1,id) = rgb2ind(cdata, map, 'nodither');
+    end
+end
+Tmaxabs= min(T) - max(T)
+Vmaxabs= min(V)-max(V)
+%Pendulo 
+imwrite (mov, map, 'animationSimple.gif', 'DelayTime', 0, 'LoopCount', inf) 
+Pendule Simple barre
+function dydt=penduleSimpleBarre(Intheta,Inthetapoint,l,gr)
+    dydt = zeros(2, 1);
+    g=gr;
+    dydt(1) = Inthetapoint; 
+    dydt(2) = -(3*g)/(2*l) * sin(Intheta); 
+end 
+
+g=9.81;
+l = 1; %m
+m = 1; %kg
+mu= m/l; %kg/m
+theta_initial_deg = deg2rad(45);
+theta_point_initial_deg = deg2rad(0);
+
+
+y0=[theta_initial_deg;theta_point_initial_deg];
+
+tspan = linspace(0,10,200);
+
+[t, y] = ode45(@(t, y)penduleSimpleBarre(y(1),y(2),1,g),tspan, y0);
+
+sx = l * sin(y(:, 1));
+sy = -l * cos(y(:, 1));
+
+figure ('Color','white')
+
+subplot (3,2,1);
+plot(t,rad2deg(y(:,1)));
+hold on;
+hh1= plot(t(1), rad2deg(y(1, 1)));
+xlabel('$T\;({\rm s})$','Interpreter','latex');
+ylabel('$\theta\;(^\circ)$','Interpreter','latex');
+title('Position Angulaire du Pendule');
+subplot(3,2,3);
+plot(t, y(:,2));
+hold on;
+hh2 = plot(t(1), y(1, 2));
+xlabel('$T\;({\rm s})$','Interpreter','latex');
+ylabel('$\dot{\theta}$ (rad/s)','Interpreter','latex');
+title('Vitesse Angulaire du Pendule');
+grid on;
+
+subplot(3,2,[2 4 6]);
+hh3 = plot([0, sx(1)], [0, sy(1)], '-', 'MarkerSize', 20, 'LineWidth', 2);
+hold on;
+axis equal
+axis([-2*l 2*l -2*l 2*l])
+ht=title(sprintf('Time: %0.2f sec', t(1)));
+hold off;
+
+
+T = (mu.*(y(:,2).^2)*l^3)/6;
+V = g.* mu.* (-cos(y(:,1)))*l^2/2;
+E = T + V;
+
+subplot(3,2,5)
+plot(t, T,'b')
+hold on
+plot(t, V,'r')
+plot(t, E,'k','LineWidth',1.5)
+hh4 = plot(t(1), T(1),'bo');
+hh5 = plot(t(1), V(1),'ro');
+hh6 = plot(t(1), E(1),'ko');
+xlabel('$T\;({\rm s})$','Interpreter','latex');
+ylabel('$E\;({\rm J})$','Interpreter','latex');
+legend('T','V','E_{total}')
+title('Énergie')
+
+
+deg1 = rad2deg(theta_initial_deg);
+
+  annotation('textbox',[0.62 0.90 0.2 0.08], ...
+           'String', sprintf('$\\theta(0)=%.1f^{\\circ}$', deg1), ...
+           'Interpreter','latex', ...
+           'FontSize',14, ...
+           'LineStyle','none');
+
+pos = get(gcf, 'Position');
+
+frame = getframe(gcf);
+[height, width, ~] = size(frame.cdata);
+mov = zeros(height, width, 1, length(t), 'uint8');
+
+for id = 1:length(t)
+    set (hh1, 'XData', t(id), 'YData', rad2deg(y(id, 1)));
+    set (hh2, 'XData', t(id), 'YData', y(id, 2));
+    set (hh3, 'XData', [0,sx(id)], 'YData', [0,sy(id)]);
+    set (hh4,'XData',t(id),'YData',T(id));
+    set (hh5,'XData',t(id),'YData',V(id));
+    set (hh6,'XData',t(id),'YData',E(id));
+    set (ht, 'String', sprintf('Time: %0.2f sec', t(id)));
+
+    frame = getframe(gcf);
+    cdata = imresize(frame.cdata, [height, width]); 
+
+    if id == 1
+        [mov(:,:,1,id), map] = rgb2ind(cdata, 256, 'nodither');
+    else
+        mov(:,:,1,id) = rgb2ind(cdata, map, 'nodither');
+    end
+end
+Tmaxabs= min(T) - max(T)
+Vmaxabs= min(V)-max(V)
+imwrite (mov, map, 'animationSimpleBarra.gif', 'DelayTime', 0, 'LoopCount', inf) 
+
+Pendule Double
+    function dydt=penduleDouble(Intheta1,Intheta2,Inthetapoint1, Inthetapoint2,l1,l2,m1,m2)
+        dydt = zeros(4, 1);
+        g=9.81;
+        dydt(1) = Inthetapoint1;
+        dydt(2) = Inthetapoint2;
+
+        %EDO segundo orden
+        A= l1*(m1+m2);
+        B= m2*l2*cos(Intheta1-Intheta2);
+        C= l1*cos(Intheta1-Intheta2);
+        D= l2;
+        E= -g*(m1+m2)*sin(Intheta1)-m2*l2*sin(Intheta1-Intheta2)*(Inthetapoint2^2);
+        F= (l1*(dydt(1)^2)*sin(Intheta1-Intheta2))-g*sin(Intheta2);
+
+        Delta = A*D - B*C;
+
+        dydt(3) = (E*D - B*F)/Delta;
+        dydt(4) = (A*F - C*E)/Delta;
+
+    end 
+
+
+    l1 = 1.0;    
+    l2 = 1.0; 
+    m1 = 1;
+    m2 = 1;
+    g = 9.81;
+
+    theta_initial_deg1 = deg2rad(22);
+    theta_initial_deg2 = deg2rad(0);
+    theta_point_initial_deg1 = deg2rad(0);
+    theta_point_initial_deg2 = deg2rad(0);
+
+    y0 = [
+        theta_initial_deg1;
+        theta_initial_deg2;
+        theta_point_initial_deg1;
+        theta_point_initial_deg2
+    ];
+    tspan = linspace(0,10,200);
+
+    [t, y] = ode45(@(t, y)penduleDouble(y(1), y(2), y(3), y(4), l1, l2, m1, m2),tspan, y0);
+
+    s1x = l1 * sin(y(:, 1));
+    s1y = -l1 * cos(y(:, 1));
+    s2x = s1x + l2 * sin(y(:, 2));
+    s2y = s1y -l2 * cos(y(:, 2));
+
+    figure ('Color','white')
+
+    subplot (3,2,1);
+    hold on;
+    plot(t,rad2deg(y(:,1)),'b');    
+    plot(t,rad2deg(y(:,2)),'r');
+    hh11 = plot(t(1), rad2deg(y(1,1)),'bo');   
+    hh12 = plot(t(1), rad2deg(y(1,2)),'ro');
+    xlabel('$T\;({\rm s})$','Interpreter','latex');
+    ylabel('$\theta\;(^\circ)$','Interpreter','latex');
+    legend('$\theta_1\;$', '$\theta_2\;$', 'Interpreter','latex');
+    title('Position Angulaire du Pendule');
+
+    subplot(3,2,3);
+    hold on;
+
+    plot(t, y(:,3),'b');   
+    plot(t, y(:,4),'r');   
+
+    hh21 = plot(t(1), y(1,3),'bo');   
+    hh22 = plot(t(1), y(1,4),'ro'); 
+
+    xlabel('$T\;({\rm s})$','Interpreter','latex');
+    ylabel('$\dot{\theta}$ (rad/s)','Interpreter','latex');
+    title('Vitesse Angulaire du Pendule');
+    legend('$\dot{\theta}_1$', '$\dot{\theta}_2$', ...
+       'Interpreter','latex');
+    grid on;
+
+    subplot(3,2,[2 4 6]);
+    hh3 = plot([0 s1x(1) s2x(1)], [0 s1y(1) s2y(1)], ...
+        '.-', 'MarkerSize', 20, 'LineWidth', 2);
+    hold on;
+    axis equal
+    Lmax = l1 + l2;
+    axis([-Lmax Lmax -Lmax Lmax])
+    ht=title(sprintf('Time: %0.2f sec', t(1)));
+    hold off;
+
+    subplot(3, 2, 5);
+    T1 = 0.5*m1*(l1^2)* (y(:,3).^2);
+
+    T2 = 0.5*m2*( (l1^2)*(y(:,3).^2) ...
+                + (l2^2)*(y(:,4).^2) ...
+                + 2*l1*l2.*y(:,3).*y(:,4).*cos(y(:,1)-y(:,2)) );
+
+    T = T1+T2;
+    V = m1*g*s1y + m2*g*s2y;
+
+    E = T + V; 
+    plot(t, T,'b')
+    hold on
+    plot(t, V,'r')
+    plot(t, E,'k','LineWidth',1.5)
+    hh4 = plot(t(1), T(1),'bo');
+    hh5 = plot(t(1), V(1),'ro');
+    hh6 = plot(t(1), E(1),'ko');
+    xlabel('$T\;({\rm s})$','Interpreter','latex');
+    ylabel('$E\;({\rm J})$','Interpreter','latex');
+    legend('T','V','E_{total}')
+    title('Énergie')
+
+    deg1 = rad2deg(theta_initial_deg1);
+    deg2 = rad2deg(theta_initial_deg2);
+
+    annotation('textbox',[0.52 0.90 0.2 0.08], ...
+           'String', sprintf('$\\theta_1(0)=%.1f^{\\circ}$', deg1), ...
+           'Interpreter','latex', ...
+           'FontSize',14, ...
+           'LineStyle','none');
+
+    annotation('textbox',[0.77 0.90 0.2 0.08], ...
+           'String', sprintf('$\\theta_2(0)=%.1f^{\\circ}$', deg2), ...
+           'Interpreter','latex', ...
+           'FontSize',14, ...
+           'LineStyle','none');
+
+
+    pos = get(gcf, 'Position');
+
+    frame = getframe(gcf);
+    [height, width, ~] = size(frame.cdata);
+    mov = zeros(height, width, 1, length(t), 'uint8');
+
+    for id = 1:length(t)
+        set (hh11, 'XData', t(id), 'YData', rad2deg(y(id, 1)));
+        set (hh12, 'XData', t(id), 'YData', rad2deg(y(id, 2)));
+        set (hh21, 'XData', t(id), 'YData', y(id, 3));
+        set (hh22, 'XData', t(id), 'YData', y(id, 4));
+        set (hh3, 'XData', [0, s1x(id), s2x(id)], 'YData', [0,s1y(id), s2y(id)]);
+        set (hh4,'XData',t(id),'YData',T(id));
+        set (hh5,'XData',t(id),'YData',V(id));
+        set (hh6,'XData',t(id),'YData',E(id));
+        set (ht, 'String', sprintf('Time: %0.2f sec', t(id)));
+
+        frame = getframe(gcf);
+        cdata = imresize(frame.cdata, [height, width]); 
+
+        if id == 1
+            [mov(:,:,1,id), map] = rgb2ind(cdata, 256, 'nodither');
+        else
+            mov(:,:,1,id) = rgb2ind(cdata, map, 'nodither');
+        end
+    end
+    %Pendulo 
+    imwrite (mov, map, '22y0animationPendulumDoubleCaosSuave.gif', 'DelayTime', 0, 'LoopCount', inf) 
+
+Pendule Double barre
+ function dydt=penduleDoublebarre(Intheta1,Intheta2,Inthetapoint1, Inthetapoint2,L1,L2,mu1,mu2)
+        dydt = zeros(4, 1);
+        g=9.81;
+        dydt(1) = Inthetapoint1;
+        dydt(2) = Inthetapoint2;
+
+        %EDO segundo orden
+        A= mu1*(L1^3/3)+mu2*L2*L1^2;
+        B= (mu2/2)*L1*(L2^2)*cos(Intheta1-Intheta2);
+        C= L2^2*L1*cos(Intheta1-Intheta2)*(mu2/2);
+        D= (L2^3)/3*mu2;
+        E= ((-mu2/2)*L1*(L2^2)*sin(Intheta1-Intheta2)*Inthetapoint2^2)-(g*sin(Intheta1)*(mu1*(L1^2/2)+mu2*L1*L2));
+        F= (mu2/2)*L1*L2^2*sin(Intheta1-Intheta2)*Inthetapoint1^2-mu2*g*sin(Intheta2)*(L2^2/2);
+
+        Delta = A*D - B*C;
+
+        dydt(3) = (E*D - B*F)/Delta;
+        dydt(4) = (A*F - C*E)/Delta;
+
+    end 
+
+
+    l1 = 1.0;    
+    l2 = 1.0; 
+    m1 = 1;
+    m2 = 1;
+    mu1=m1/l1;
+    mu2=m2/l2;
+    g = 9.81;
+
+    theta_initial_deg1 = deg2rad(120);
+    theta_initial_deg2 = deg2rad(-10);
+    theta_point_initial_deg1 = deg2rad(0);
+    theta_point_initial_deg2 = deg2rad(0);
+
+    y0 = [
+        theta_initial_deg1;
+        theta_initial_deg2;
+        theta_point_initial_deg1;
+        theta_point_initial_deg2
+    ];
+    tspan = linspace(0,10,300);
+
+    [t, y] = ode45(@(t, y)penduleDoublebarre(y(1), y(2), y(3), y(4), l1, l2, mu1, mu2),tspan, y0);
+
+    s1x = l1 * sin(y(:, 1));
+    s1y = -l1 * cos(y(:, 1));
+    s2x = s1x + l2 * sin(y(:, 2));
+    s2y = s1y -l2 * cos(y(:, 2));
+
+    figure ('Color','white')
+
+    subplot (3,2,1);
+    hold on;
+    plot(t,rad2deg(y(:,1)),'b');    
+    plot(t,rad2deg(y(:,2)),'r');
+    hh11 = plot(t(1), rad2deg(y(1,1)),'bo');   
+    hh12 = plot(t(1), rad2deg(y(1,2)),'ro');
+    xlabel('$T\;({\rm s})$','Interpreter','latex');
+    ylabel('$\theta\;(^\circ)$','Interpreter','latex');
+    legend('$\theta_1\;$', '$\theta_2\;$', 'Interpreter','latex');
+    title('Position Angulaire du Pendule');
+
+    subplot(3,2,3);
+    hold on;
+
+    plot(t, y(:,3),'b');   
+    plot(t, y(:,4),'r');   
+
+    hh21 = plot(t(1), y(1,3),'bo');   
+    hh22 = plot(t(1), y(1,4),'ro'); 
+
+    xlabel('$T\;({\rm s})$','Interpreter','latex');
+    ylabel('$\dot{\theta}$ (rad/s)','Interpreter','latex');
+    title('Vitesse Angulaire du Pendule');
+    legend('$\dot{\theta}_1$', '$\dot{\theta}_2$', ...
+       'Interpreter','latex');
+    grid on;
+
+    subplot(3,2,[2 4 6]);
+    hh3 = plot([0 s1x(1) s2x(1)], [0 s1y(1) s2y(1)], ...
+        '-', 'MarkerSize', 20, 'LineWidth', 2);
+    hold on;
+    axis equal
+    Lmax = l1 + l2;
+    axis([-Lmax Lmax -Lmax Lmax])
+    ht=title(sprintf('Time: %0.2f sec', t(1)));
+    hold off;
+
+    subplot(3, 2, 5);
+    T1 = (mu1 * (y(:,3).^2) * l1^3) / 6;
+    T2 = 0.5 * mu2 * ( (l1^2 * l2 * y(:,3).^2) ...
+                     + (l2^3/3 * y(:,4).^2) ...
+                     + (l1 * l2^2 * y(:,3) .* y(:,4) .* cos(y(:,1) - y(:,2))) );
+
+    T = T1+T2;
+    V1 = g.* mu1.* (-cos(y(:,1)))*l1^2/2;
+    V2 = g.*mu2.* ((-l1).*cos(y(:,1)).*l2-cos(y(:,2))*l2^2/2);
+    
+    V=V1+V2;
+
+    E = T + V; 
+    plot(t, T,'b')
+    hold on
+    plot(t, V,'r')
+    plot(t, E,'k','LineWidth',1.5)
+    hh4 = plot(t(1), T(1),'bo');
+    hh5 = plot(t(1), V(1),'ro');
+    hh6 = plot(t(1), E(1),'ko');
+    xlabel('$T\;({\rm s})$','Interpreter','latex');
+    ylabel('$E\;({\rm J})$','Interpreter','latex');
+    legend('T','V','E_{total}')
+    title('Énergie')
+
+    deg1 = rad2deg(theta_initial_deg1);
+    deg2 = rad2deg(theta_initial_deg2);
+
+    annotation('textbox',[0.52 0.90 0.2 0.08], ...
+           'String', sprintf('$\\theta_1(0)=%.1f^{\\circ}$', deg1), ...
+           'Interpreter','latex', ...
+           'FontSize',14, ...
+           'LineStyle','none');
+
+    annotation('textbox',[0.77 0.90 0.2 0.08], ...
+           'String', sprintf('$\\theta_2(0)=%.1f^{\\circ}$', deg2), ...
+           'Interpreter','latex', ...
+           'FontSize',14, ...
+           'LineStyle','none');
+
+
+    pos = get(gcf, 'Position');
+
+    frame = getframe(gcf);
+    [height, width, ~] = size(frame.cdata);
+    mov = zeros(height, width, 1, length(t), 'uint8');
+
+    for id = 1:length(t)
+        set (hh11, 'XData', t(id), 'YData', rad2deg(y(id, 1)));
+        set (hh12, 'XData', t(id), 'YData', rad2deg(y(id, 2)));
+        set (hh21, 'XData', t(id), 'YData', y(id, 3));
+        set (hh22, 'XData', t(id), 'YData', y(id, 4));
+        set (hh3, 'XData', [0, s1x(id), s2x(id)], 'YData', [0,s1y(id), s2y(id)]);
+        set (hh4,'XData',t(id),'YData',T(id));
+        set (hh5,'XData',t(id),'YData',V(id));
+        set (hh6,'XData',t(id),'YData',E(id));
+        set (ht, 'String', sprintf('Time: %0.2f sec', t(id)));
+
+        frame = getframe(gcf);
+        cdata = imresize(frame.cdata, [height, width]); 
+
+        if id == 1
+            [mov(:,:,1,id), map] = rgb2ind(cdata, 256, 'nodither');
+        else
+            mov(:,:,1,id) = rgb2ind(cdata, map, 'nodither');
+        end
+    end
+    %Pendulo 
+    imwrite (mov, map, '120y10barradoble.gif', 'DelayTime', 0, 'LoopCount', inf) 
